@@ -288,17 +288,17 @@
                         Kamu Tidak Sendiri. Suaramu Aman di Sini.
                     </h1>
                     <p class="text-brand-50/95 text-sm sm:text-base mt-2.5 leading-relaxed">
-                        Portal pelaporan resmi <strong>SMAN 1 Wongsorejo</strong>. Mengalami atau melihat perundungan di sekolah, di perjalanan, atau di media sosial? Pilih Guru tujuanmu dan laporkan — tersedia <strong>Mode Anonim</strong> agar identitasmu tetap aman.
+                        Portal pelaporan resmi <strong>SMAN 1 Wongsorejo</strong>. Mengalami atau melihat perundungan di sekolah, di perjalanan, atau di media sosial? Pilih Guru tujuanmu dan laporkan — tersedia <strong>Mode Anonim</strong> &amp; <strong>GPS Darurat</strong>.
                     </p>
                     <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
                         <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-lg">
                             <i data-lucide="user-x" class="w-3.5 h-3.5"></i> Bisa Anonim
                         </span>
                         <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-lg">
-                            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Notifikasi WA Otomatis ke Guru
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> GPS Darurat
                         </span>
                         <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-lg">
-                            <i data-lucide="ticket" class="w-3.5 h-3.5"></i> Kode Tiket Pelacakan
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Notifikasi WA Otomatis ke Guru
                         </span>
                     </div>
                 </div>
@@ -408,12 +408,60 @@
                     </div>
                     <div>
                         <label for="urgency-level" class="block text-sm font-bold text-slate-800 mb-2">Tingkat Urgensi <span class="text-rose-500">*</span></label>
-                        <select id="urgency-level" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        <select id="urgency-level" onchange="handleUrgencyChange(this.value)" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
                             <option value="Normal">Normal (Perlu perhatian Guru BK)</option>
                             <option value="Mendesak">Mendesak (Berulang / mengganggu)</option>
                             <option value="Darurat">Darurat (Ancaman fisik / bahaya)</option>
                         </select>
                     </div>
+                </div>
+
+                <!-- 6B. Akses Lokasi GPS Darurat -->
+                <div id="gps-emergency-box" class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-3 transition">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div id="gps-icon-wrap" class="w-10 h-10 rounded-xl bg-skycalm-100 text-skycalm-700 flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm font-extrabold text-slate-900">Bagikan Titik Lokasi GPS</h3>
+                                    <span id="gps-badge-hint" class="px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-600 text-[10px] font-bold uppercase">Opsional / Khusus Darurat</span>
+                                </div>
+                                <p id="gps-helper-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                    Aktifkan jika kamu sedang dalam <strong>keadaan darurat</strong> agar Guru BK / Tim TPPK SMAN 1 Wongsorejo dapat melacak posisimu melalui Google Maps.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-capture-gps" onclick="captureEmergencyGPS()" class="px-3.5 py-2 rounded-xl bg-skycalm-600 hover:bg-skycalm-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                                <span>Ambil Lokasi GPS</span>
+                            </button>
+                            <button type="button" id="btn-clear-gps" onclick="clearEmergencyGPS()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hasil Koordinat GPS -->
+                    <div id="gps-result-card" class="hidden p-3.5 rounded-xl bg-white border border-emerald-200 flex flex-wrap items-center justify-between gap-3 fade-in">
+                        <div class="space-y-0.5">
+                            <p class="text-xs font-extrabold text-emerald-700 flex items-center gap-1.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>Titik Lokasi GPS Terkunci</span>
+                            </p>
+                            <p id="gps-coords-text" class="text-xs font-mono text-slate-700">-7.934120, 114.402150</p>
+                            <p id="gps-accuracy-text" class="text-[11px] text-slate-500">Akurasi ±15 meter</p>
+                        </div>
+                        <a id="gps-preview-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            Cek di Google Maps
+                        </a>
+                    </div>
+
+                    <p id="gps-error-text" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-200"></p>
                 </div>
 
                 <!-- 7. Kronologi & Pihak Terlibat -->
@@ -832,7 +880,7 @@
                                         <th class="p-3 border-b border-slate-200">Tanggal</th>
                                         <th class="p-3 border-b border-slate-200">Pelapor</th>
                                         <th class="p-3 border-b border-slate-200">Kategori</th>
-                                        <th class="p-3 border-b border-slate-200">Lokasi</th>
+                                        <th class="p-3 border-b border-slate-200">Lokasi &amp; GPS</th>
                                         <th class="p-3 border-b border-slate-200">Guru Tujuan</th>
                                         <th class="p-3 border-b border-slate-200">Urgensi</th>
                                         <th class="p-3 border-b border-slate-200">Status</th>
@@ -1033,7 +1081,7 @@
     <div id="live-notif-container" class="fixed bottom-20 md:bottom-5 right-4 z-[95] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
 
     <!-- ===================================================================== -->
-    <!-- SCRIPT UTAMA SUARAAMAN V4 (SINKRON PENUH DENGAN CODE.GS V4)           -->
+    <!-- SCRIPT UTAMA SUARAAMAN V4.1 (SINKRON PENUH DENGAN CODE.GS + GPS)      -->
     <!-- ===================================================================== -->
     <script>
         // =====================================================================
@@ -1105,6 +1153,13 @@
             const rawEvidence = String(r.evidence || r.evidencePreview || "");
             const isDataUrl = rawEvidence.startsWith("data:image/");
 
+            const gpsCoords = String(r.gpsCoords || "");
+            let mapsUrl = String(r.mapsUrl || "");
+            if (!mapsUrl && gpsCoords && gpsCoords.includes(",")) {
+                const cleanPair = gpsCoords.split("(")[0].trim();
+                mapsUrl = `https://www.google.com/maps?q=${encodeURIComponent(cleanPair)}`;
+            }
+
             return {
                 ticketCode: String(r.ticketId || r.ticketCode || ""),
                 createdAt: String(r.createdAt || ""),
@@ -1129,7 +1184,9 @@
                 evidencePreview: isDataUrl ? rawEvidence : "",
                 status: normalizeStatus(r.status),
                 bkReply: String(r.response !== undefined ? r.response : (r.bkReply || "")),
-                bkReplyUpdatedAt: String(r.updatedAt || r.bkReplyUpdatedAt || "")
+                bkReplyUpdatedAt: String(r.updatedAt || r.bkReplyUpdatedAt || ""),
+                gpsCoords: gpsCoords,
+                mapsUrl: mapsUrl
             };
         }
 
@@ -1158,6 +1215,7 @@
         let activeBKReportCode = null;
         let selectedTeacherId = teachers.length > 0 ? teachers[0].id : "";
         let evidenceFileInfo = { name: "", preview: "" };
+        let gpsLocationInfo = { lat: null, lng: null, accuracy: null, coordsText: "", mapsUrl: "" };
         let pendingDeleteTeacherId = null;
 
         function saveLocalReports() { localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(allReports)); }
@@ -1239,7 +1297,100 @@
         });
 
         // =====================================================================
-        // 4. FORMULIR PELAPORAN SISWA
+        // 4. AKSES LOKASI GPS DARURAT (GEOLOCATION API)
+        // =====================================================================
+        function handleUrgencyChange(urgency) {
+            const box = document.getElementById("gps-emergency-box");
+            const iconWrap = document.getElementById("gps-icon-wrap");
+            const badge = document.getElementById("gps-badge-hint");
+            const btn = document.getElementById("btn-capture-gps");
+
+            if (urgency === "Darurat") {
+                box.className = "p-4 sm:p-5 rounded-2xl border-2 border-rose-300 bg-rose-50/70 space-y-3 transition";
+                iconWrap.className = "w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5";
+                badge.className = "px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold uppercase";
+                badge.textContent = "Sangat Disarankan (Darurat)";
+                btn.className = "px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5";
+
+                if (!gpsLocationInfo.mapsUrl) {
+                    captureEmergencyGPS();
+                }
+            } else {
+                box.className = "p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-3 transition";
+                iconWrap.className = "w-10 h-10 rounded-xl bg-skycalm-100 text-skycalm-700 flex items-center justify-center shrink-0 mt-0.5";
+                badge.className = "px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-600 text-[10px] font-bold uppercase";
+                badge.textContent = "Opsional / Khusus Darurat";
+                btn.className = "px-3.5 py-2 rounded-xl bg-skycalm-600 hover:bg-skycalm-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5";
+            }
+        }
+
+        function captureEmergencyGPS() {
+            const errEl = document.getElementById("gps-error-text");
+            const btn = document.getElementById("btn-capture-gps");
+            errEl.classList.add("hidden");
+
+            if (!("geolocation" in navigator)) {
+                errEl.textContent = "Browser perangkatmu tidak mendukung akses lokasi GPS.";
+                errEl.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<span>Mencari GPS...</span>`;
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude.toFixed(6);
+                    const lng = pos.coords.longitude.toFixed(6);
+                    const acc = Math.round(pos.coords.accuracy || 0);
+                    const coordsText = `${lat}, ${lng} (±${acc}m)`;
+                    const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+
+                    gpsLocationInfo = { lat, lng, accuracy: acc, coordsText, mapsUrl };
+
+                    document.getElementById("gps-coords-text").textContent = `${lat}, ${lng}`;
+                    document.getElementById("gps-accuracy-text").textContent = `Akurasi sekitar ±${acc} meter • Siap dikirim bersama laporan`;
+                    document.getElementById("gps-preview-link").href = mapsUrl;
+                    document.getElementById("gps-result-card").classList.remove("hidden");
+                    document.getElementById("btn-clear-gps").classList.remove("hidden");
+
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Perbarui GPS</span>`;
+                    lucide.createIcons();
+                    showToast("Titik lokasi GPS berhasil dikunci!", "success");
+                },
+                (err) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="crosshair" class="w-3.5 h-3.5"></i><span>Ambil Lokasi GPS</span>`;
+                    lucide.createIcons();
+
+                    let msg = "Gagal mengambil lokasi GPS.";
+                    if (err.code === 1) msg = "Izin lokasi ditolak. Aktifkan izin Lokasi (GPS) di browser jika ingin melampirkan posisi.";
+                    else if (err.code === 2) msg = "Sinyal GPS tidak tersedia. Pastikan GPS perangkat aktif.";
+                    else if (err.code === 3) msg = "Waktu pencarian GPS habis. Coba lagi di area yang lebih terbuka.";
+                    errEl.textContent = msg;
+                    errEl.classList.remove("hidden");
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        function clearEmergencyGPS() {
+            gpsLocationInfo = { lat: null, lng: null, accuracy: null, coordsText: "", mapsUrl: "" };
+            document.getElementById("gps-result-card").classList.add("hidden");
+            document.getElementById("btn-clear-gps").classList.add("hidden");
+            document.getElementById("gps-error-text").classList.add("hidden");
+            const btn = document.getElementById("btn-capture-gps");
+            btn.innerHTML = `<i data-lucide="crosshair" class="w-3.5 h-3.5"></i><span>Ambil Lokasi GPS</span>`;
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // 5. FORMULIR PELAPORAN SISWA
         // =====================================================================
         const quickLocationsMap = {
             "Di Lingkungan Sekolah": ["Ruang Kelas", "Kantin", "Toilet", "Lapangan", "Koridor / Tangga", "Perpustakaan"],
@@ -1422,7 +1573,9 @@
                     evidencePreview: evidenceFileInfo.preview || "",
                     status: "Diterima",
                     bkReply: "",
-                    bkReplyUpdatedAt: ""
+                    bkReplyUpdatedAt: "",
+                    gpsCoords: gpsLocationInfo.coordsText || "",
+                    mapsUrl: gpsLocationInfo.mapsUrl || ""
                 };
 
                 allReports.unshift(report);
@@ -1448,7 +1601,9 @@
                         description: `[Peran: ${report.reporterRole} | Urgensi: ${report.urgency} | Pihak Terlibat: ${report.involvedParties}]\n${report.chronology}`,
                         targetTeacher: report.teacherName,
                         targetTeacherWa: report.teacherWa,
-                        evidence: evidencePayload
+                        evidence: evidencePayload,
+                        gpsCoords: report.gpsCoords,
+                        mapsUrl: report.mapsUrl
                     }
                 };
 
@@ -1483,6 +1638,8 @@
                 document.getElementById("report-form").reset();
                 setDefaultDate();
                 setLocationScope("Di Lingkungan Sekolah");
+                handleUrgencyChange("Normal");
+                clearEmergencyGPS();
                 document.querySelector('input[name="reportMode"][value="anonim"]').dispatchEvent(new Event("change"));
                 evidenceFileInfo = { name: "", preview: "" };
                 document.getElementById("evidence-preview-wrap").classList.add("hidden");
@@ -1503,6 +1660,7 @@
                     ${syncResult.synced ? "✓ Laporan Terkirim & Tersimpan" : "• Tersimpan Lokal"}
                 </div>
                 <p>${escapeHtml(syncResult.note)}</p>
+                ${report.mapsUrl ? `<p class="text-emerald-700 font-semibold pt-1">📍 Titik lokasi GPS ikut dilampirkan untuk penanganan cepat guru.</p>` : ""}
             `;
 
             document.getElementById("btn-modal-track-now").onclick = () => {
@@ -1518,7 +1676,7 @@
         document.getElementById("btn-copy-ticket").addEventListener("click", () => copyTextSafe(document.getElementById("modal-ticket-code").textContent));
 
         // =====================================================================
-        // 5. LACAK LAPORAN REAL-TIME
+        // 6. LACAK LAPORAN REAL-TIME
         // =====================================================================
         document.getElementById("track-form").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -1604,7 +1762,7 @@
         }
 
         // =====================================================================
-        // 6. LOGIN GURU (DATABASE CODE.GS V4) & LIVE POLLING 15 DETIK
+        // 7. LOGIN GURU (DATABASE CODE.GS) & LIVE POLLING 15 DETIK
         // =====================================================================
         document.getElementById("teacher-login-form").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -1678,7 +1836,6 @@
                 document.getElementById("logged-teacher-jabatan").textContent = currentUser.role || "Guru BK";
                 document.getElementById("logged-teacher-role-badge").textContent = currentUser.accessRole || "Guru";
 
-                // Sembunyikan tab Manajemen Guru & Integrasi untuk Role Guru biasa
                 const settingsBtn = document.getElementById("subtab-btn-settings");
                 if (settingsBtn) {
                     settingsBtn.classList.toggle("hidden", !isAdmin);
@@ -1742,7 +1899,7 @@
         }
 
         // =====================================================================
-        // 7. NOTIFIKASI REAL-TIME (AUTO-POLLING 15 DETIK + WEB AUDIO API)
+        // 8. NOTIFIKASI REAL-TIME (AUTO-POLLING 15 DETIK + WEB AUDIO API)
         // =====================================================================
         function startLivePolling() {
             stopLivePolling();
@@ -1814,16 +1971,20 @@
             const container = document.getElementById("live-notif-container");
             const el = document.createElement("div");
             el.className = "pointer-events-auto bg-slate-900 text-white p-4 rounded-2xl shadow-xl border border-slate-700 fade-in flex items-start gap-3";
+            const mapsBtnHtml = rep.mapsUrl
+                ? `<a href="${escapeHtml(rep.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">Lokasi GPS</a>`
+                : "";
             el.innerHTML = `
                 <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
                     <i data-lucide="bell-ring" class="w-5 h-5"></i>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="text-xs font-extrabold text-rose-300">Laporan Baru Masuk!</p>
+                    <p class="text-xs font-extrabold text-rose-300">Laporan Baru Masuk! ${rep.urgency === "Darurat" ? "(DARURAT)" : ""}</p>
                     <p class="text-xs font-bold text-white mt-0.5 truncate">${escapeHtml(rep.ticketCode)} — ${escapeHtml(rep.category)}</p>
                     <p class="text-[11px] text-slate-300 mt-0.5 truncate">Tujuan: ${escapeHtml(rep.teacherName || "-")}</p>
-                    <div class="mt-2.5 flex items-center gap-2">
+                    <div class="mt-2.5 flex flex-wrap items-center gap-2">
                         <button type="button" class="btn-open-live px-3 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-bold transition">Buka</button>
+                        ${mapsBtnHtml}
                         <button type="button" class="btn-close-live px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition">Tutup</button>
                     </div>
                 </div>
@@ -1842,7 +2003,7 @@
             el.querySelector(".btn-close-live").addEventListener("click", () => el.remove());
             container.appendChild(el);
             lucide.createIcons();
-            setTimeout(() => { if (el.parentNode) el.remove(); }, 10000);
+            setTimeout(() => { if (el.parentNode) el.remove(); }, 12000);
         }
 
         function updateNotifBadgeUI() {
@@ -1873,7 +2034,7 @@
                 <button type="button" onclick="openFromNotif('${escapeHtml(r.ticketCode)}')" class="w-full text-left p-3.5 hover:bg-brand-50/60 transition flex items-start gap-3">
                     <span class="w-2 h-2 rounded-full bg-rose-500 mt-1.5 shrink-0"></span>
                     <div class="min-w-0 flex-1">
-                        <p class="text-xs font-extrabold text-slate-900">${escapeHtml(r.ticketCode)} • ${escapeHtml(r.category)}</p>
+                        <p class="text-xs font-extrabold text-slate-900">${escapeHtml(r.ticketCode)} • ${escapeHtml(r.category)} ${r.mapsUrl ? "📍" : ""}</p>
                         <p class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(r.chronology)}</p>
                         <p class="text-[10px] text-slate-400 mt-1">Tujuan: ${escapeHtml(r.teacherName || "-")} • ${formatDateTime(r.createdAt)}</p>
                     </div>
@@ -1901,7 +2062,7 @@
         }
 
         // =====================================================================
-        // 8. DAFTAR LAPORAN & MODAL PENANGANAN GURU
+        // 9. DAFTAR LAPORAN & MODAL PENANGANAN GURU (DENGAN PELACAKAN GPS)
         // =====================================================================
         function renderBKStats() {
             document.getElementById("stat-total").textContent = allReports.length;
@@ -1931,6 +2092,13 @@
 
             listEl.innerHTML = filtered.map((r) => {
                 const pelapor = r.mode === "identitas" ? `${escapeHtml(r.reporterName)} (${escapeHtml(r.reporterClass)})` : "Anonim";
+                const gpsQuickBadge = r.mapsUrl
+                    ? `<a href="${escapeHtml(r.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">
+                            <i data-lucide="map-pin" class="w-3 h-3"></i>
+                            Lacak GPS
+                       </a>`
+                    : "";
+
                 return `
                     <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm hover:border-brand-300 transition">
                         <div class="flex flex-wrap items-start justify-between gap-2">
@@ -1938,6 +2106,7 @@
                                 <span class="font-mono font-extrabold text-sm text-slate-900">${escapeHtml(r.ticketCode)}</span>
                                 ${renderUrgencyBadge(r.urgency)}
                                 <span class="px-2 py-0.5 rounded-md bg-skycalm-50 text-skycalm-700 text-[11px] font-bold">Tujuan: ${escapeHtml(r.teacherName || "-")}</span>
+                                ${gpsQuickBadge}
                             </div>
                             ${renderStatusBadge(r.status)}
                         </div>
@@ -1957,6 +2126,7 @@
                         </div>
                     </div>`;
             }).join("");
+            lucide.createIcons();
         }
 
         function openBKModal(ticketCode) {
@@ -1969,12 +2139,34 @@
                 ? `${escapeHtml(report.reporterName)} — Kelas ${escapeHtml(report.reporterClass)} ${report.reporterContact && report.reporterContact !== "-" ? "(Kontak: " + escapeHtml(report.reporterContact) + ")" : ""}`
                 : "Anonim (Identitas Dirahasiakan)";
 
+            const gpsBlock = report.mapsUrl
+                ? `<div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                Titik Lokasi GPS Pelapor Terdeteksi
+                            </span>
+                            <p class="text-xs font-mono font-bold text-slate-800 mt-1">${escapeHtml(report.gpsCoords || "-")}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="copyTextSafe('${escapeHtml(report.gpsCoords || "")}')" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
+                                Salin Koordinat
+                            </button>
+                            <a href="${escapeHtml(report.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm inline-flex items-center gap-1.5">
+                                <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                                Buka Google Maps
+                            </a>
+                        </div>
+                   </div>`
+                : `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">Pelapor tidak melampirkan titik lokasi GPS pada laporan ini.</div>`;
+
             const evidenceBlock = report.evidencePreview
                 ? `<div><span class="text-xs font-bold text-slate-500 uppercase block mb-1.5">Bukti Gambar</span><img src="${report.evidencePreview}" alt="Bukti" class="max-h-56 rounded-xl border border-slate-200 bg-slate-50 object-contain"></div>`
                 : (report.evidenceName ? `<div class="text-xs text-slate-500">Lampiran file: <strong>${escapeHtml(report.evidenceName)}</strong></div>` : "");
 
             document.getElementById("bk-modal-body").innerHTML = `
                 <div class="flex flex-wrap items-center gap-2">${renderUrgencyBadge(report.urgency)} ${renderStatusBadge(report.status)} <span class="text-xs text-slate-500">${formatDateTime(report.createdAt)}</span></div>
+                ${gpsBlock}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs">
                     <div><span class="text-slate-400 block">Guru Tujuan</span><strong class="text-slate-800">${escapeHtml(report.teacherName || "-")}</strong></div>
                     <div><span class="text-slate-400 block">Identitas &amp; Peran</span><strong class="text-slate-800">${pelapor} [${escapeHtml(report.reporterRole)}]</strong></div>
@@ -1998,6 +2190,7 @@
                     </div>
                 </div>`;
             document.getElementById("bk-detail-modal").classList.remove("hidden");
+            lucide.createIcons();
         }
 
         function closeBKModal() { document.getElementById("bk-detail-modal").classList.add("hidden"); activeBKReportCode = null; }
@@ -2041,7 +2234,7 @@
         });
 
         // =====================================================================
-        // 9. REKAP LAPORAN (RINGKASAN, TABEL, EKSPOR CSV, CETAK PDF)
+        // 10. REKAP LAPORAN (RINGKASAN, TABEL, EKSPOR CSV, CETAK PDF)
         // =====================================================================
         function populateRekapTeacherFilter() {
             const sel = document.getElementById("rekap-filter-teacher");
@@ -2122,7 +2315,10 @@
                     <td class="p-3 text-slate-600 whitespace-nowrap">${escapeHtml(r.incidentDate || "-")}</td>
                     <td class="p-3 text-slate-800">${r.mode === "identitas" ? escapeHtml(r.reporterName + " (" + r.reporterClass + ")") : "Anonim"}</td>
                     <td class="p-3 font-semibold text-slate-800">${escapeHtml(r.category)}</td>
-                    <td class="p-3 text-slate-600">${escapeHtml(r.locationDetail)}</td>
+                    <td class="p-3 text-slate-600">
+                        <div>${escapeHtml(r.locationDetail)}</div>
+                        ${r.mapsUrl ? `<a href="${escapeHtml(r.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-emerald-700 hover:underline no-print">📍 Buka Maps (${escapeHtml(r.gpsCoords)})</a>` : ""}
+                    </td>
                     <td class="p-3 text-slate-700">${escapeHtml(r.teacherName || "-")}</td>
                     <td class="p-3">${renderUrgencyBadge(r.urgency)}</td>
                     <td class="p-3">${renderStatusBadge(r.status)}</td>
@@ -2136,12 +2332,12 @@
                 showToast("Tidak ada data untuk diekspor.", "warning");
                 return;
             }
-            const headers = ["Kode Tiket", "Tanggal Kejadian", "Mode", "Pelapor", "Kelas", "Peran", "Kategori", "Lokasi", "Guru Tujuan", "Urgensi", "Status", "Kronologi", "Balasan BK"];
+            const headers = ["Kode Tiket", "Tanggal Kejadian", "Mode", "Pelapor", "Kelas", "Peran", "Kategori", "Lokasi", "Koordinat GPS", "Link Google Maps", "Guru Tujuan", "Urgensi", "Status", "Kronologi", "Balasan BK"];
             const csvEscape = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
             const rows = data.map((r) => [
                 r.ticketCode, r.incidentDate, r.mode, r.reporterName, r.reporterClass, r.reporterRole,
-                r.category, `${r.locationScope} - ${r.locationDetail}`, r.teacherName, r.urgency,
-                r.status, r.chronology, r.bkReply
+                r.category, `${r.locationScope} - ${r.locationDetail}`, r.gpsCoords || "-", r.mapsUrl || "-",
+                r.teacherName, r.urgency, r.status, r.chronology, r.bkReply
             ].map(csvEscape).join(","));
 
             const csvContent = "\uFEFF" + headers.map(csvEscape).join(",") + "\n" + rows.join("\n");
@@ -2164,7 +2360,7 @@
         }
 
         // =====================================================================
-        // 10. PENGATURAN INTEGRASI & MANAJEMEN AKUN GURU (KHUSUS ADMIN)
+        // 11. PENGATURAN INTEGRASI & MANAJEMEN AKUN GURU (KHUSUS ADMIN)
         // =====================================================================
         function saveGasUrl() {
             if (!isAdminUser()) return;
@@ -2371,7 +2567,7 @@
         }
 
         // =====================================================================
-        // 11. UTILITAS UMUM
+        // 12. UTILITAS UMUM
         // =====================================================================
         function toggleAccordion(btn) {
             const content = btn.nextElementSibling;
@@ -2452,7 +2648,7 @@
         });
 
         // =====================================================================
-        // 12. INISIALISASI AWAL
+        // 13. INISIALISASI AWAL
         // =====================================================================
         window.addEventListener("DOMContentLoaded", () => {
             setDefaultDate();
